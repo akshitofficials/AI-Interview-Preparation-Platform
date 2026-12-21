@@ -11,14 +11,15 @@ export const router = createBrowserRouter([
     path: "/register",
     element: <Register />,
   },
-  //   {
-  //     path: "/",
-  //     element: (
-  //       <Protected>
-  //         <Home />
-  //       </Protected>
-  //     ),
-  //   },
+  {
+    path: "/",
+    element: (
+      <Protected>
+        {/* <Home /> */}
+        <h1>Hello home</h1>
+      </Protected>
+    ),
+  },
 
   //   {
   //     path: "/interview/:interviewId",
