@@ -58,17 +58,23 @@ export const useInterview = () => {
 
   const getReports = async () => {
     setLoading(true);
-    let response = null;
+
     try {
-      response = await getAllInterviewReports();
+      const response = await getAllInterviewReports();
+
+      if (!Array.isArray(response?.interviewReports)) {
+        throw new Error("Invalid interview reports response");
+      }
+
       setReports(response.interviewReports);
+      return response.interviewReports;
     } catch (error) {
-      console.log(error);
+      console.error("Failed to fetch interview reports:", error);
+      setReports([]);
+      return [];
     } finally {
       setLoading(false);
     }
-
-    return response.interviewReports;
   };
 
   const getResumePdf = async (interviewReportId) => {

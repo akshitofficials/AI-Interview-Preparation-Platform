@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/interview",
+      "destination": "https://ai-interview-preparation-platform-vq1q.onrender.com/api/interview"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://ai-interview-preparation-platform-vq1q.onrender.com/api/:path*"
     },
