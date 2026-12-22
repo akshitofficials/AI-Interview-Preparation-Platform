@@ -6,18 +6,26 @@ const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
     credentials: true,
   }),
 );
 
-/* require all the routes here */
+// Health check
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "AI Interview Preparation API is running",
+  });
+});
+
+/* Require all routes */
 const authRouter = require("./routes/auth.routes");
 const interviewRouter = require("./routes/interview.routes");
 
-/* using all the routes here */
+/* Using all routes */
 app.use("/api/auth", authRouter);
 app.use("/api/interview", interviewRouter);
 

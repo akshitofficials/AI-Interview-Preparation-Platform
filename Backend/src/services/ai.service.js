@@ -127,27 +127,49 @@ async function generateInterviewReport({
 }
 
 async function generatePdfFromHtml(htmlContent) {
-  // const browser = await puppeteer.launch();
   const browser = await puppeteer.launch({
-    executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
     headless: true,
-  });
-  const page = await browser.newPage();
-  await page.setContent(htmlContent, { waitUntil: "networkidle0" });
-
-  const pdfBuffer = await page.pdf({
-    format: "A4",
-    margin: {
-      top: "20mm",
-      bottom: "20mm",
-      left: "15mm",
-      right: "15mm",
-    },
+    ...(process.env.CHROME_EXECUTABLE_PATH
+      ? {
+          executablePath: process.env.CHROME_EXECUTABLE_PATH,
+        }
+      : {}),
   });
 
-  await browser.close();
+  try {
+    const page = await browser.newPage();
 
-  return pdfBuffer;
+    await page.setJavaScriptEnabled(false);
+
+    await page.setRequestInterception(true);
+
+    page.on("request", (request) => {
+      if (request.url().startsWith("data:")) {
+        request.continue();
+      } else {
+        request.abort();
+      }
+    });
+
+    await page.setContent(htmlContent, {
+      waitUntil: "domcontentloaded",
+    });
+
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: {
+        top: "20mm",
+        bottom: "20mm",
+        left: "15mm",
+        right: "15mm",
+      },
+    });
+
+    return Buffer.from(pdfBuffer);
+  } finally {
+    await browser.close();
+  }
 }
 
 async function generateResumePdf({ resume, selfDescription, jobDescription }) {

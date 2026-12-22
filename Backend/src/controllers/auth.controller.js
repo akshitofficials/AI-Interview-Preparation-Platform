@@ -3,6 +3,13 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const tokenBlacklistModel = require("../models/blacklist.model");
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/",
+};
+
 /**
  * @name registerUserController
  * @description register a new user, expects username, email and password in the request body
@@ -41,7 +48,10 @@ async function registerUserController(req, res) {
     { expiresIn: "1d" },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, {
+    ...cookieOptions,
+    maxAge: 24 * 60 * 60 * 1000,
+  });
 
   res.status(201).json({
     message: "User registered successfully",
@@ -106,7 +116,7 @@ async function logoutUserController(req, res) {
     await tokenBlacklistModel.create({ token });
   }
 
-  res.clearCookie("token");
+  res.clearCookie("token", cookieOptions);
 
   res.status(200).json({
     message: "User logged out successfully",
@@ -120,6 +130,14 @@ async function logoutUserController(req, res) {
  */
 async function getMeController(req, res) {
   const user = await userModel.findById(req.user.id);
+
+  if (!user) {
+    res.clearCookie("token", cookieOptions);
+
+    return res.status(401).json({
+      message: "User not found. Please login again.",
+    });
+  }
 
   res.status(200).json({
     message: "User details fetched successfully",
