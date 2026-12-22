@@ -9,21 +9,47 @@ const interviewReportModel = require("../models/interviewReport.model");
  * @description Controller to generate interview report based on user self description, resume and job description.
  */
 async function generateInterViewReportController(req, res) {
-  const resumeContent = await new pdfParse.PDFParse(
-    Uint8Array.from(req.file.buffer),
-  ).getText();
-
   const { selfDescription, jobDescription } = req.body;
 
+  if (typeof jobDescription !== "string" || !jobDescription.trim()) {
+    return res.status(400).json({
+      message: "Job description is required.",
+    });
+  }
+
+  let resumeContent = "";
+
+  if (req.file) {
+    const parser = new pdfParse.PDFParse({
+      data: Uint8Array.from(req.file.buffer),
+    });
+
+    try {
+      const result = await parser.getText();
+      resumeContent = result.text;
+    } finally {
+      await parser.destroy();
+    }
+  }
+
+  if (
+    !resumeContent.trim() &&
+    (typeof selfDescription !== "string" || !selfDescription.trim())
+  ) {
+    return res.status(400).json({
+      message: "Resume or self description is required.",
+    });
+  }
+
   const interViewReportByAi = await generateInterviewReport({
-    resume: resumeContent.text,
+    resume: resumeContent,
     selfDescription,
     jobDescription,
   });
 
   const interviewReport = await interviewReportModel.create({
     user: req.user.id,
-    resume: resumeContent.text,
+    resume: resumeContent,
     selfDescription,
     jobDescription,
     ...interViewReportByAi,

@@ -2,14 +2,24 @@ import React, { useState, useRef } from "react";
 import "../style/home.scss";
 import { useInterview } from "../hooks/useInterview.js";
 import { useNavigate } from "react-router";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 const Home = () => {
   const { loading, generateReport, reports } = useInterview();
+  const { user, handleLogout } = useAuth();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
   const resumeInputRef = useRef();
 
   const navigate = useNavigate();
+
+  const onLogout = async () => {
+    const success = await handleLogout();
+
+    if (success) {
+      navigate("/login", { replace: true });
+    }
+  };
 
   const handleGenerateReport = async () => {
     const resumeFile = resumeInputRef.current.files[0];
@@ -31,6 +41,14 @@ const Home = () => {
 
   return (
     <div className="home-page">
+      <div className="user-navbar">
+        <span>Welcome, {user?.username}</span>
+
+        <button className="logout-btn" onClick={onLogout}>
+          Logout
+        </button>
+      </div>
+
       {/* Page Header */}
       <header className="page-header">
         <h1>
